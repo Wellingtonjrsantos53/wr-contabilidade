@@ -66,24 +66,24 @@ footer{border-top:1px solid var(--line);padding:16px 0;color:var(--muted);font-s
 @media(max-width:420px){.types{grid-template-columns:1fr}}
 .portal-logout{grid-column:1/-1;justify-self:end;border:1px solid #103b39;background:#103b39;color:#fff;font:inherit;font-weight:700;padding:9px 14px;border-radius:10px;cursor:pointer}.portal-logout:hover{background:#255350}
 .client-session{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 14px;padding:10px 14px;border:1px solid #dce3dd;border-radius:12px;background:#fff;font-weight:650;color:#163330}
+.my-heading{font-size:1rem;margin:14px 0 8px}#my-tickets{margin-bottom:16px}
 </style>
 </head>
 <body>
 <header><div class="wrap top"><div class="brand"><span class="brand-mark">WR</span><div><strong>WR Contabilidade</strong><small>Central de chamados</small></div></div><a id="back" class="back" href="index.html">← Voltar ao site</a></div></header>
-<section class="hero"><div class="wrap"><p class="eyebrow">Área do cliente</p><h1>Central de chamados</h1><p>Abra solicitações contábeis, consulte respostas e visualize anexos no fluxo demonstrativo.</p></div></section>
+<section class="hero"><div class="wrap"><p class="eyebrow">Área do cliente</p><h1>Central de chamados</h1><p>Abra solicitações contábeis, acompanhe respostas e baixe os documentos enviados pela WR.</p></div></section>
 <div class="wrap">
-<p class="notice"><strong>Prévia local.</strong> Use apenas dados e documentos fictícios. Os exemplos ficam neste navegador. Nenhum e-mail é enviado automaticamente.</p>
 <section id="client" hidden>
 <div class="subnav" aria-label="Seção do cliente"><span class="current-tab">Acompanhamentos</span></div>
 <div class="layout">
 <section class="panel"><p class="eyebrow">Consulta individual</p><h2>Acompanhar chamado</h2><p class="muted">Informe o protocolo para consultar a situação, a resposta e os anexos da solicitação.</p>
-<form id="track-form"><label for="protocol">Número do protocolo demonstrativo</label><input id="protocol" required placeholder="Ex.: WR-0001"><button class="primary" type="submit">Consultar chamado</button></form>
+<h3 class="my-heading">Meus chamados</h3><div id="my-tickets" class="ticket-list" data-testid="my-tickets"><p class="empty">Carregando seus chamados...</p></div>
+<form id="track-form"><label for="protocol">Buscar pelo número do protocolo</label><input id="protocol" required placeholder="Ex.: WR-0001"><button class="primary" type="submit">Consultar chamado</button></form>
 <p id="track-status" class="message" role="status"></p><div id="client-detail"></div></section>
 <aside class="panel"><p class="eyebrow">Nova demanda</p><h2>Precisa de atendimento?</h2><p class="muted">Envie uma solicitação contábil e guarde o protocolo para acompanhar a resposta.</p>
 <button id="open-ticket" class="primary" type="button">Abrir novo chamado →</button>
 <p id="new-status" class="message" role="status"></p>
-<a id="mail-draft" class="secondary" hidden>Preparar aviso por e-mail ↗</a>
-<div class="empty" style="margin-top:14px">Destino do aviso<br><strong>wellingtonjrsantos53@gmail.com</strong></div></aside>
+<div class="empty" style="margin-top:14px">A equipe da WR recebe um aviso por e-mail assim que o chamado é enviado. Você também é avisado quando houver resposta.</div></aside>
 </div>
 <dialog id="new-dialog" aria-labelledby="new-title">
 <div class="dialog-heading"><div><p class="eyebrow">Nova solicitação</p><h2 id="new-title">Abrir chamado</h2></div><button id="close-ticket" class="secondary" type="button" aria-label="Fechar formulário">✕</button></div>
@@ -106,32 +106,32 @@ footer{border-top:1px solid var(--line);padding:16px 0;color:var(--muted);font-s
  <p class="field-help">Ao solicitar primeiro, você poderá complementar o mesmo chamado depois.</p>
 </div>
 <div id="specific" class="fields"></div>
-<label for="description">Descrição</label><textarea id="description" maxlength="1500" rows="4" required placeholder="Descreva um exemplo sem dados pessoais reais."></textarea>
+<label for="description">Descrição</label><textarea id="description" maxlength="1500" rows="4" required placeholder="Descreva sua solicitação."></textarea>
 <div id="upload-box" class="upload-box" hidden>
  <p class="eyebrow">Checklist de documentos</p><p id="checklist-intro" class="field-help">Marque os documentos que vai anexar e selecione o arquivo correspondente. Os demais podem ser enviados depois.</p>
  <div id="document-checklist" class="checklist"></div>
  <p id="upload-help" class="field-help"></p>
 </div>
-<button class="primary" type="submit">Criar chamado demonstrativo →</button>
+<button class="primary" type="submit" data-testid="new-ticket-submit">Enviar chamado →</button>
 <p id="submit-error" class="message" role="status"></p>
 </form></dialog>
 </section>
 <section id="admin" class="layout" hidden>
-<section class="panel"><p class="eyebrow">Acompanhamento</p><h2>Chamados recebidos</h2><p class="muted">Lista exclusiva da visão administrativa nesta demonstração.</p>
-<div class="fields"><label for="admin-search">Buscar por protocolo, título ou empresa</label><input id="admin-search" placeholder="Digite para buscar">
+<section class="panel"><p class="eyebrow">Acompanhamento</p><h2>Chamados recebidos</h2><p class="muted">Todos os chamados enviados pelos clientes.</p>
+<div class="fields"><label for="admin-search">Buscar por protocolo, cliente, título ou empresa</label><input id="admin-search" placeholder="Digite para buscar">
 <label for="admin-filter">Filtrar por situação</label><select id="admin-filter"><option value="">Todas</option><option>Aberto</option><option>Em atendimento</option><option>Aguardando informações</option><option>Concluído</option></select></div>
 <p id="admin-count" class="message" role="status"></p><div id="admin-list" class="ticket-list"></div></section>
 <section class="panel"><p class="eyebrow">Atendimento</p><h2>Responder e anexar</h2><div id="admin-detail"><p class="empty">Selecione um chamado na lista.</p></div></section>
 </section>
 </div>
-<footer><div class="wrap">WR Contabilidade · Prévia demonstrativa</div></footer>
+<footer><div class="wrap">WR Contabilidade · Central de chamados</div></footer>
 <script>
 const q=s=>document.querySelector(s);
 const types={
  'Contratação':[['Data prevista de admissão','date']],
  'Desligamento':[['Data prevista','date']],
  'Aviso prévio':[],
- 'Advertência':[['Data da ocorrência fictícia','date']],
+ 'Advertência':[['Data da ocorrência','date']],
  'Férias':[['Início previsto','date'],['Quantidade de dias','number']],
  'Folha de pagamento':[['Competência','month']],
  'Fiscal':[['Competência, se aplicável','month']],
@@ -139,30 +139,39 @@ const types={
  'Outro':[]
 };
 let selected='Contratação', current='', lastTracked='', counter=0;
-const storageKey='wr-chamados-demonstracao-v1';
-let tickets=[];
-function loadExamples(){
- try {
-  const saved=JSON.parse(localStorage.getItem(storageKey)||'[]');
-  if(Array.isArray(saved))tickets=saved;
-  counter=tickets.reduce((max,t)=>Math.max(max,Number(String(t.id).replace('WR-',''))||0),0);
- } catch { /* A prévia continua disponível nesta página. */ }
+let tickets=[], viewMode='client';
+const MAX_MB=10, MAX_FILES=15;
+function normalize(t){return {id:t.protocol,uid:t.id,clientName:t.client_name,type:t.type,cnpj:t.cnpj,company:t.company,owner:t.owner,title:t.title,fields:t.fields,clientFiles:t.client_files,requestFirst:t.request_first,supplement:t.supplement,description:t.description,status:t.status,response:t.response,files:t.files,created:t.created_at};}
+async function api(method,path,form){
+ const res=await fetch('/api'+path,{method,credentials:'same-origin',cache:'no-store',body:form});
+ const data=await res.json().catch(()=>null);
+ if(res.status===401){location.href=(viewMode==='admin'?'/admin/login':'/cliente/login')+'?next='+encodeURIComponent(location.pathname+location.search);throw new Error('Sessão expirada. Entre novamente.');}
+ if(!res.ok){const d=data&&data.detail;throw new Error(typeof d==='string'?d:'Verifique os campos e tente novamente.');}
+ return data;
 }
-function saveExamples(){
- try { localStorage.setItem(storageKey,JSON.stringify(tickets)); return true; }
- catch { return false; }
+async function loadTickets(){tickets=(await api('GET',viewMode==='admin'?'/admin/tickets':'/client/tickets')).map(normalize);}
+function fileUrl(f){return '/api/tickets/files/'+encodeURIComponent(f.id);}
+function downloadFile(f){const a=document.createElement('a');a.href=fileUrl(f);a.download=f.name;document.body.append(a);a.click();a.remove();}
+function buildForm(data,docs){const fd=new FormData();fd.append('data',JSON.stringify(data));docs.forEach(d=>fd.append('files',d.file,d.file.name));return fd;}
+function checkFile(f){
+ if(f.size>MAX_MB*1024*1024)throw new Error('O arquivo '+f.name+' passa de '+MAX_MB+' MB.');
+ if(!/\.(pdf|jpe?g|png|docx|xlsx)$/i.test(f.name))throw new Error('Use arquivos PDF, JPG, PNG, DOCX ou XLSX.');
 }
-loadExamples();
+function renderMyTickets(){
+ const list=q('#my-tickets');list.replaceChildren();
+ if(!tickets.length){list.append(node('p','Você ainda não abriu nenhum chamado.','empty'));return;}
+ tickets.forEach(t=>list.append(ticketButton(t,()=>{lastTracked=t.id;q('#protocol').value=t.id;q('#track-status').textContent='';showDetail(q('#client-detail'),t);q('#client-detail').scrollIntoView({behavior:'smooth',block:'start'});})));
+}
 function node(tag,text,cls){const n=document.createElement(tag);if(text!=null)n.textContent=text;if(cls)n.className=cls;return n;}
 const uploadHints={
  'Contratação':'Confira os itens obrigatórios, condicionais e complementares.',
- 'Desligamento':'Se necessário, anexe um documento fictício relacionado ao desligamento.',
+ 'Desligamento':'Se necessário, anexe um documento relacionado ao desligamento.',
  'Aviso prévio':'Se já tiver os dados, anexe os documentos relacionados ao aviso.',
- 'Advertência':'Se necessário, anexe um relato fictício da ocorrência.',
- 'Férias':'Se necessário, anexe um aviso ou controle fictício de férias.',
- 'Folha de pagamento':'Se necessário, anexe uma planilha fictícia da competência.',
- 'Fiscal':'Se necessário, anexe uma nota ou documento fiscal fictício.',
- 'Contábil':'Se necessário, anexe um demonstrativo contábil fictício.'
+ 'Advertência':'Se necessário, anexe um relato da ocorrência.',
+ 'Férias':'Se necessário, anexe um aviso ou controle de férias.',
+ 'Folha de pagamento':'Se necessário, anexe uma planilha da competência.',
+ 'Fiscal':'Se necessário, anexe uma nota ou documento fiscal.',
+ 'Contábil':'Se necessário, anexe um demonstrativo contábil.'
 };
 const documentLists={
  'Contratação':[
@@ -230,13 +239,12 @@ async function collectChecklist(container){
   if(!dependents.value)throw new Error('Informe se há dependentes.');
   if([...container.querySelectorAll('.doc-check[required]:not(:checked)')].length)throw new Error('Marque e anexe os documentos obrigatórios.');
  }
- if(!admission && selectedDocs.length>3)throw new Error('Nesta prévia, selecione até 3 documentos.');
+ if(selectedDocs.length>MAX_FILES)throw new Error('Selecione até '+MAX_FILES+' documentos por envio.');
  const result=[];
  for(const check of selectedDocs){
   const file=check.closest('.check-item').querySelector('input[type=file]').files[0];
   if(!file)throw new Error('Selecione o arquivo de cada documento marcado.');
-  if(admission && file.size>150*1024)throw new Error('Para admissão, use arquivos fictícios de até 150 KB cada nesta prévia.');
-  const [doc]=await exampleFiles([file]);result.push({...doc,label:check.dataset.label});
+  checkFile(file);result.push({file,label:check.dataset.label});
  }
  return result;
 }
@@ -249,7 +257,7 @@ function updateNoticeMode(){
  q('#upload-box').hidden=first||!uploadHints[selected];
  if(first)buildChecklist(q('#document-checklist'),selected);
  q('#description').required=!first;
- q('#description').placeholder=first?'Opcional. Informe uma observação, se desejar.':'Descreva um exemplo sem dados pessoais reais.';
+ q('#description').placeholder=first?'Opcional. Informe uma observação, se desejar.':'Descreva sua solicitação.';
 }
 q('#notice-choice').addEventListener('change',updateNoticeMode);
 function cleanCnpj(){return q('#cnpj').value.toUpperCase().replace(/[^A-Z0-9]/g,'');}
@@ -290,13 +298,6 @@ q('#cnpj').addEventListener('blur',event=>{
  if(event.relatedTarget===q('#lookup')||event.relatedTarget===q('#manual-company'))return;
  if(/^[A-Z0-9]{12}[0-9]{2}$/.test(cleanCnpj()) && q('#company-box').hidden)q('#lookup').click();
 });
-async function exampleFiles(files){
- if(files.length>3||files.some(f=>f.size>500*1024))throw new Error('Nesta prévia, escolha até 3 arquivos de até 500 KB cada.');
- if(files.some(f=>! /\.(pdf|jpe?g|png|docx|xlsx)$/i.test(f.name)))throw new Error('Use PDF, JPG, PNG, DOCX ou XLSX.');
- return Promise.all(files.map(f=>new Promise((resolve,reject)=>{
-  const reader=new FileReader();reader.onload=()=>resolve({name:f.name,data:reader.result});reader.onerror=reject;reader.readAsDataURL(f);
- })));
-}
 function chooseType(type){
  selected=type;
  document.querySelectorAll('[data-type]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.type===type)));
@@ -305,7 +306,7 @@ function chooseType(type){
  q('#notice-choice').value='complete';
  buildChecklist(q('#document-checklist'),type);
  q('#checklist-intro').textContent=type==='Contratação'?'Marque cada documento anexado. A classificação abaixo segue a lista informada pelo escritório.':'Marque os documentos que vai anexar e selecione o arquivo correspondente. Os demais podem ser enviados depois.';
- q('#upload-help').textContent=type==='Contratação'?'Nesta prévia, use somente arquivos fictícios de até 150 KB cada.':(uploadHints[type]||'')+' Até 3 arquivos fictícios de 500 KB cada.';
+ q('#upload-help').textContent=(type==='Contratação'?'':(uploadHints[type]||'')+' ')+'Arquivos PDF, JPG, PNG, DOCX ou XLSX de até 10 MB cada.';
  types[type].forEach(([label,kind,options],i)=>{
   const l=node('label',label), f=node(kind==='select'?'select':'input');
   f.id='specific-'+i;f.name='specific-'+i;l.htmlFor=f.id;
@@ -320,9 +321,9 @@ Object.keys(types).forEach(type=>{
 });
 function showAdmin(){
  q('#client').hidden=true;q('#admin').hidden=false;
- q('.hero .eyebrow').textContent='Atendimento · demonstração';
+ q('.hero .eyebrow').textContent='Atendimento';
  q('.hero h1').textContent='Gestão de chamados';
- q('.hero p:last-child').textContent='Acompanhe solicitações demonstrativas e disponibilize respostas e documentos.';
+ q('.hero p:last-child').textContent='Acompanhe as solicitações dos clientes e disponibilize respostas e documentos.';
  renderAdmin();
 }
 q('#open-ticket').onclick=()=>q('#new-dialog').showModal();
@@ -330,7 +331,7 @@ q('#close-ticket').onclick=()=>q('#new-dialog').close();
 function find(id){return tickets.find(t=>t.id===id);}
 function ticketButton(t,action){
  const b=node('button',null,'ticket');b.type='button';
- b.append(node('strong',t.id+' · '+t.title),node('small',t.type+' · '+t.company),node('span',t.status,'pill'));
+ b.append(node('strong',t.id+' · '+t.title),node('small',t.type+' · '+t.company+(viewMode==='admin'&&t.clientName?' · Cliente: '+t.clientName:'')),node('span',t.status,'pill'));
  b.onclick=action;return b;
 }
 function showDetail(container,t,adminView=false){
@@ -353,27 +354,27 @@ function showDetail(container,t,adminView=false){
  if(t.owner)box.append(node('p','Sócio ou responsável: '+t.owner,'meta'));
  if(t.requestFirst)box.append(node('p','Aviso prévio solicitado primeiro.','pill'));
  if(t.supplement)box.append(node('h3','Informações complementares'),node('p',t.supplement));
- if(adminView && (t.clientFiles || []).length){
-  box.append(node('h3','Documentos enviados pelo cliente','document-heading'));
+ if((t.clientFiles || []).length){
+  box.append(node('h3',adminView?'Documentos enviados pelo cliente':'Documentos que você enviou','document-heading'));
   t.clientFiles.forEach(file=>{
    const row=node('div',null,'attachment'),button=node('button','Baixar');button.type='button';
-   button.onclick=()=>{const a=node('a');a.href=file.data;a.download=file.name;a.click();};
+   button.onclick=()=>downloadFile(file);
    row.append(node('span',(file.label?file.label+' · ':'')+file.name),button);box.append(row);
   });
  }
  if(t.response){box.append(node('h3','Resposta da WR'),node('p',t.response));}
- box.append(node('h3','Documentos da solicitação','document-heading'));
- if(!t.files.length)box.append(node('p','Nenhum anexo disponível.','muted'));
+ box.append(node('h3','Documentos da WR','document-heading'));
+ if(!t.files.length)box.append(node('p','Nenhum documento enviado pela WR ainda.','muted'));
  t.files.forEach(file=>{
   const row=node('div',null,'attachment'), b=node('button','Baixar');b.type='button';
-  b.onclick=()=>{const a=node('a');a.href=file.data;a.download=file.name;a.click();};
+  b.onclick=()=>downloadFile(file);
   row.append(node('span',file.name),b);box.append(row);
  });
  if(!adminView && t.requestFirst && !t.supplement){
   const form=node('form',null,'detail'),heading=node('h3','Complementar solicitação');
   const label=node('label','Informações adicionais'),text=node('textarea');text.id='supplement-text';label.htmlFor=text.id;text.required=true;text.maxLength=1500;text.rows=4;
   const checklist=node('div',null,'checklist');buildChecklist(checklist,t.type);
-  const save=node('button','Enviar complemento demonstrativo','primary');save.type='submit';
+  const save=node('button','Enviar complemento','primary');save.type='submit';
   const message=node('p','','message');message.setAttribute('role','status');
   form.append(heading,label,text,node('p','Marque e anexe os documentos disponíveis.','muted'),checklist,save,message);
   form.onsubmit=async event=>{
@@ -382,10 +383,9 @@ function showDetail(container,t,adminView=false){
    save.disabled=true;
    try{
     const docs=await collectChecklist(checklist);
-    const previous={supplement:t.supplement,clientFiles:[...(t.clientFiles||[])],status:t.status};
-    t.supplement=text.value.trim();t.clientFiles=[...(t.clientFiles||[]),...docs];t.status='Em atendimento';
-    if(!saveExamples()){Object.assign(t,previous);throw new Error('O navegador não comportou os anexos.');}
-    showDetail(container,t,false);container.append(node('p','Complemento guardado na prévia.','message'));
+    const updated=normalize(await api('POST','/client/tickets/'+t.uid+'/supplement',buildForm({supplement:text.value.trim(),labels:docs.map(d=>d.label)},docs)));
+    Object.assign(t,updated);renderMyTickets();
+    showDetail(container,t,false);container.append(node('p','Complemento enviado. A equipe da WR foi avisada.','message'));
    }catch(error){message.textContent=error.message||'Não foi possível guardar o complemento.';save.disabled=false;}
   };
   box.append(form);
@@ -404,36 +404,35 @@ q('#new-ticket').onsubmit=async event=>{
  try{clientFiles=first?[]:await collectChecklist(q('#document-checklist'));}
  catch(e){error.textContent=e.message || 'Não foi possível ler os arquivos.';submit.disabled=false;return;}
  if(cleanCnpj()!==cnpj){error.textContent='O CNPJ foi alterado. Consulte novamente.';submit.disabled=false;return;}
- const id='WR-'+String(++counter).padStart(4,'0');
- const fields=first?[]:types[selected].map(([label],i)=>[label,data.get('specific-'+i)]);
+ const fields=first?[]:types[selected].map(([label],i)=>[label,String(data.get('specific-'+i)||'')]);
  if(selected==='Contratação')fields.push(['Possui dependentes',data.get('admission-dependents')==='sim'?'Sim':'Não']);
  const company=q('#company').value.trim();
- tickets.unshift({id,type:selected,cnpj:q('#cnpj').value,company,owner:q('#owner').value.trim(),title:selected+' · '+company,fields,clientFiles,requestFirst:first,
-  description:q('#description').value.trim()||(first?'Solicitação inicial de aviso prévio.':''),status:'Aberto',response:'',files:[]});
- const persisted=saveExamples();
- if(!persisted){tickets.shift();counter--;error.textContent='O navegador não comportou os anexos. Tente arquivos menores.';submit.disabled=false;return;}
- q('#new-status').textContent='Chamado demonstrativo criado. Protocolo '+id+'.';
- const mail=q('#mail-draft');mail.hidden=false;
- mail.href='mailto:wellingtonjrsantos53@gmail.com?subject='+encodeURIComponent('Chamado WR '+id)+'&body='+encodeURIComponent('Novo chamado demonstrativo: '+id+' · '+selected);
- event.currentTarget.reset();q('#company-box').hidden=true;q('#company').disabled=true;q('#owners').replaceChildren();
+ let created;
+ try{
+  created=normalize(await api('POST','/client/tickets',buildForm({type:selected,cnpj:q('#cnpj').value,company,owner:q('#owner').value.trim(),fields,description:q('#description').value.trim(),request_first:first,labels:clientFiles.map(d=>d.label)},clientFiles)));
+ }catch(e){error.textContent=e.message||'Não foi possível enviar o chamado.';submit.disabled=false;return;}
+ tickets.unshift(created);renderMyTickets();
+ const id=created.id;
+ q('#new-status').textContent='Chamado enviado. Protocolo '+id+'. A equipe da WR foi avisada por e-mail.';
+ q('#new-ticket').reset();q('#company-box').hidden=true;q('#company').disabled=true;q('#owners').replaceChildren();
  q('#lookup-status').textContent='Ao consultar, o CNPJ é enviado ao serviço público openCNPJ.';
  chooseType(selected);submit.disabled=false;
- q('#protocol').value=id;
+ q('#protocol').value=id;showDetail(q('#client-detail'),created);
  q('#new-dialog').close();
 };
 q('#track-form').onsubmit=event=>{
  event.preventDefault();const id=q('#protocol').value.trim().toUpperCase(),t=find(id);
  q('#client-detail').replaceChildren();
- if(!t){lastTracked='';q('#track-status').textContent='Protocolo não encontrado nesta demonstração.';return;}
+ if(!t){lastTracked='';q('#track-status').textContent='Protocolo não encontrado entre os seus chamados.';return;}
  lastTracked=id;
  q('#track-status').textContent='Chamado encontrado.';showDetail(q('#client-detail'),t);
 };
 function renderAdminList(){
  const list=q('#admin-list');list.replaceChildren();
  const search=q('#admin-search').value.trim().toLocaleLowerCase('pt-BR'),filter=q('#admin-filter').value;
- const visible=tickets.filter(t=>(!filter||t.status===filter)&&(!search||[t.id,t.title,t.company,t.type].some(v=>v.toLocaleLowerCase('pt-BR').includes(search))));
+ const visible=tickets.filter(t=>(!filter||t.status===filter)&&(!search||[t.id,t.title,t.company,t.type,t.clientName].some(v=>(v||'').toLocaleLowerCase('pt-BR').includes(search))));
  q('#admin-count').textContent=visible.length+' de '+tickets.length+' chamado(s)';
- if(!visible.length)list.append(node('p',tickets.length?'Nenhum chamado corresponde aos filtros.':'Nenhum chamado criado nesta sessão.','empty'));
+ if(!visible.length)list.append(node('p',tickets.length?'Nenhum chamado corresponde aos filtros.':'Nenhum chamado recebido ainda.','empty'));
  visible.forEach(t=>list.append(ticketButton(t,()=>{current=t.id;renderAdminDetail();})));
 }
 function renderAdmin(){
@@ -452,24 +451,20 @@ function renderAdminDetail(){
  ['Aberto','Em atendimento','Aguardando informações','Concluído'].forEach(s=>select.add(new Option(s,s)));
  select.value=t.status;
  const l2=node('label','Resposta ao cliente'),text=node('textarea');text.id='reply';l2.htmlFor=text.id;text.rows=4;text.maxLength=1500;text.value=t.response;
- const l3=node('label','Anexar arquivos de exemplo'),files=node('input');files.id='files';l3.htmlFor=files.id;files.type='file';files.multiple=true;
- const note=node('p','Somente documentos fictícios de até 500 KB por arquivo nesta prévia.','muted');
- const save=node('button','Guardar resposta demonstrativa','primary');save.type='submit';
+ const l3=node('label','Anexar documentos para o cliente'),files=node('input');files.id='files';l3.htmlFor=files.id;files.type='file';files.multiple=true;files.accept='.pdf,.jpg,.jpeg,.png,.docx,.xlsx';
+ const note=node('p','PDF, JPG, PNG, DOCX ou XLSX, até 10 MB por arquivo. O cliente é avisado por e-mail ao salvar.','muted');
+ const save=node('button','Salvar resposta','primary');save.dataset.testid='admin-ticket-save';save.type='submit';
  const status=node('p','','message');status.setAttribute('role','status');
  form.append(l1,select,l2,text,l3,files,note,save,status);box.append(form);
  form.onsubmit=async event=>{
   event.preventDefault();const added=[...files.files];
-  if(added.some(f=>f.size>500*1024)){status.textContent='Escolha arquivos de até 500 KB nesta prévia.';return;}
-  save.disabled=true;
+  try{if(added.length>MAX_FILES)throw new Error('Envie até '+MAX_FILES+' arquivos por vez.');added.forEach(checkFile);}catch(e){status.textContent=e.message;return;}
+  save.disabled=true;status.textContent='Salvando...';
   try{
-   const documents=await Promise.all(added.map(f=>new Promise((resolve,reject)=>{
-    const reader=new FileReader();reader.onload=()=>resolve({name:f.name,data:reader.result});reader.onerror=reject;reader.readAsDataURL(f);
-   })));
-   const previous={status:t.status,response:t.response,files:[...t.files]};
-   t.status=select.value;t.response=text.value.trim();t.files.push(...documents);
-   if(!saveExamples()){Object.assign(t,previous);status.textContent='O navegador não comportou os arquivos. Tente arquivos menores.';return;}
-   renderAdmin();q('#admin-detail').append(node('p','Resposta guardada nesta prévia. Consulte o protocolo na área do cliente.','message'));
-  }catch{status.textContent='Não foi possível ler os arquivos.';}
+   const updated=normalize(await api('PATCH','/admin/tickets/'+t.uid,buildForm({status:select.value,response:text.value.trim()},added.map(file=>({file})))));
+   Object.assign(t,updated);
+   renderAdmin();q('#admin-detail').append(node('p','Resposta salva. O cliente é avisado por e-mail quando tem e-mail cadastrado.','message'));
+  }catch(e){status.textContent=e.message||'Não foi possível salvar.';}
   finally{save.disabled=false;}
  };
 }
@@ -478,6 +473,7 @@ if(new URLSearchParams(location.search).get('visao')!=='administrador'){
  fetch('/api/client/me',{credentials:'same-origin',cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null).then(me=>{
   if(!me){location.href='/cliente/login?next='+encodeURIComponent(location.pathname+location.search);return;}
   q('#client').hidden=false;
+  loadTickets().then(renderMyTickets).catch(e=>{q('#my-tickets').replaceChildren(node('p',e.message||'Não foi possível carregar seus chamados.','empty'));});
   const bar=node('div',null,'client-session');bar.dataset.testid='client-session-bar';
   const hello=node('span','Olá, '+me.name);hello.dataset.testid='client-session-name';
   const out=node('button','Sair','portal-logout');out.type='button';out.dataset.testid='client-logout-button';
@@ -488,20 +484,13 @@ if(new URLSearchParams(location.search).get('visao')!=='administrador'){
 if(new URLSearchParams(location.search).get('visao')==='administrador'){
  fetch('/api/auth/me',{credentials:'same-origin',cache:'no-store'}).then(r=>r.ok).catch(()=>false).then(ok=>{
   if(!ok){location.href='/admin/login?next='+encodeURIComponent(location.pathname+location.search);return;}
+  viewMode='admin';
+  loadTickets().then(renderAdmin).catch(e=>{q('#admin-count').textContent=e.message;});
   showAdmin();
   const out=node('button','Sair da área do administrador','portal-logout');out.type='button';out.dataset.testid='portal-admin-logout-button';
   out.onclick=async()=>{await fetch('/api/auth/logout',{method:'POST',credentials:'same-origin'}).catch(()=>{});location.href='/admin/login';};
   q('#admin').prepend(out);
  });
 }
-window.addEventListener('storage',event=>{
- if(event.key!==storageKey)return;
- loadExamples();
- if(!q('#admin').hidden)renderAdmin();
- if(!q('#client').hidden && lastTracked){
-  const ticket=find(lastTracked);
-  if(ticket)showDetail(q('#client-detail'),ticket);
- }
-});
 </script>
 </body></html>

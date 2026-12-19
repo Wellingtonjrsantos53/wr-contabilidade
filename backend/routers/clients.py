@@ -130,12 +130,18 @@ async def client_login(body: LoginRequest, response: Response):
 
 @router.get("/client/me", response_model=ClientMe)
 async def client_me(request: Request):
+    doc = await current_client(request)
+    return ClientMe(id=doc["id"], name=doc["name"], username=doc["username"])
+
+
+async def current_client(request: Request) -> dict:
+    """FastAPI dependency: the logged-in, active client record (without password), or 401."""
     client_id = read_session(request, CLIENT_COOKIE, "client")
     doc = await db.clients.find_one({"id": client_id}, PUBLIC_FIELDS)
     # Deleted or deactivated clients lose access immediately.
     if not doc or not doc.get("active", True):
         raise HTTPException(status_code=401, detail="Acesso não disponível")
-    return ClientMe(id=doc["id"], name=doc["name"], username=doc["username"])
+    return doc
 
 
 @router.post("/client/logout")

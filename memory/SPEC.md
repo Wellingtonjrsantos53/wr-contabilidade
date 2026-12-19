@@ -11,3 +11,12 @@
 - Client login: React /cliente/login -> POST /api/client/login (cookie `wr_client_session`, role client); inactive -> 403; GET /api/client/me (401 if deleted/inactive); POST /api/client/logout.
 - Portal /wr/portal-admissional.html (client view) requires client session else redirects to /cliente/login?next=...; shows "Olá, {name}" + Sair (client-logout-button). Admin view ?visao=administrador still requires admin session.
 - Tickets remain browser-localStorage (not per-client yet).
+
+## Chamados no servidor (v3)
+- Tickets in Mongo `tickets` (protocol WR-0001 via `counters`), attachments in Emergent Object Storage (`ticket_files` metadata, path wr-contabilidade/tickets/{ticket_id}/{uuid}.{ext}); PDF/JPG/PNG/DOCX/XLSX, 10 MB each, 15 per request.
+- Client: GET/POST /api/client/tickets (multipart: `data` JSON + `files`), POST /api/client/tickets/{id}/supplement (only when request_first and not yet supplemented). Admin: GET /api/admin/tickets, PATCH /api/admin/tickets/{id} (multipart data {status,response} + files). Download: GET /api/tickets/files/{file_id} (admin, or owning client; else 404).
+- Portal client view lists "Meus chamados"; protocol search limited to own tickets. Demo/"prévia" texts removed.
+- Emails (Emergent managed, from "WR Contabilidade", reply-to OFFICE_EMAIL=wellingtonjrsantos53@gmail.com): new ticket / supplement -> office; admin update (status/response/files changed) -> client email if registered; contact form -> office. Failures are logged, never break requests.
+- Contact form: POST /api/contact (public, 3 per IP / 10 min) stored in `contacts`; admin panel tab "Mensagens" (GET /api/admin/contacts, PATCH /api/admin/contacts/{id}/read).
+- Publish: admin "Publicar no site" -> PUT /api/admin/site/content (keys services/gallery/themes/reviews/social, <=12MB); site loads GET /api/site/content on page load and overrides embedded defaults.
+- WhatsApp floating button (data-testid whatsapp-float) + OG/JSON-LD SEO tags in wr/index.html.
