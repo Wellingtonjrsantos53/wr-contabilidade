@@ -21,6 +21,7 @@ from routers.auth import router as auth_router, seed_admin
 from routers.clients import router as clients_router
 from routers.tickets import router as tickets_router
 from routers.site import router as site_router
+from routers.collaborators import router as collaborators_router
 
 
 # Startup runs before the yield, shutdown after it. Add your own setup/teardown here.
@@ -72,6 +73,7 @@ api_router.include_router(auth_router)
 api_router.include_router(clients_router)
 api_router.include_router(tickets_router)
 api_router.include_router(site_router)
+api_router.include_router(collaborators_router)
 
 # Include the router in the main app
 app.include_router(api_router)

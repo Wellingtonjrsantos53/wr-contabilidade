@@ -193,6 +193,13 @@ dialog::backdrop{background:#082523aa}dialog label{display:block;margin-top:10px
 .user-badge{display:inline-block;margin-left:6px;font-size:.68rem;font-weight:700;padding:1px 8px;border-radius:20px;background:#d9efe0;color:#1f6a43;vertical-align:middle}.user-badge.off{background:#f1e1e1;color:#8a2b2b}
 .users-empty{color:#587067;font-size:.88rem;margin:0}
 @media(max-width:700px){#users-fields{grid-template-columns:1fr}.user-row{flex-direction:column;align-items:flex-start}}
+.colab-fields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+#admin #colab-form{display:block;background:none;border:0;padding:0;margin:0;color:var(--ink)}
+#admin .editor-field select{width:100%;border:1px solid #c9d6cb;background:#fbfcf9;border-radius:9px;color:#18342f;padding:10px 11px;font-size:.92rem}
+.colab-sub{font-size:.72rem;font-weight:750;text-transform:uppercase;letter-spacing:.14em;color:#866323;margin:18px 0 8px}
+#colab-message{font-size:.84rem;color:#365b4e;margin:10px 0 0}#colab-message:empty{display:none}#colab-message.error{color:#a12a2a}
+.colab-result{margin-top:10px;font-size:.84rem}.colab-result small{display:block;color:#506762}.colab-result .ok{color:#1f6a43;font-weight:700;margin:0 0 4px}.colab-result .error{color:#a12a2a;margin:4px 0 0}
+@media(max-width:700px){.colab-fields{grid-template-columns:1fr}}
 .message-row{align-items:flex-start}.message-text{margin:6px 0 0;font-size:.88rem;white-space:pre-wrap;color:#24443c}
 .message-reply{display:inline-block;border:1px solid var(--border);border-radius:8px;background:white;color:var(--ink);padding:6px 9px;font-size:.76rem;text-decoration:none}.message-reply:hover{background:#eef3ee}
 #messages-message{font-size:.84rem;color:#a12a2a;margin:0 0 8px}#messages-message:empty{display:none}
@@ -373,6 +380,7 @@ dialog::backdrop{background:#082523aa}dialog label{display:block;margin-top:10px
           <button type="button" data-tab="services"><span class="admin-nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="14" rx="3"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 13h18"/></svg></span><span>Serviços</span><small data-count="services">0</small></button>
         <button type="button" id="users-tab" data-testid="admin-users-tab" aria-pressed="false"><span class="admin-nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 19c.6-3.2 2.8-5 5.5-5s4.9 1.8 5.5 5"/><circle cx="17" cy="9" r="2.4"/><path d="M15.6 14.2c2.4-.3 4.3 1.2 4.9 4.3"/></svg></span><span>Usuários</span><small id="users-count">0</small></button>
         <button type="button" id="messages-tab" data-testid="admin-messages-tab" aria-pressed="false"><span class="admin-nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m4 7 8 6 8-6"/></svg></span><span>Mensagens</span><small id="messages-count">0</small></button>
+        <button type="button" id="colab-tab" data-testid="admin-colab-tab" aria-pressed="false"><span class="admin-nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="3"/><circle cx="12" cy="10" r="3"/><path d="M7.5 18c.8-2.2 2.4-3.3 4.5-3.3s3.7 1.1 4.5 3.3"/></svg></span><span>Colaboradores</span></button>
         <a class="admin-ticket-link" href="portal-admissional.html?visao=administrador" target="_blank" rel="noopener"><span>▤</span> Chamados ↗</a></nav>
         <div class="admin-note"><strong>Rascunho</strong><p>Galeria, redes, temas e serviços ficam em rascunho até você clicar em “Publicar no site”.</p></div>
       </aside>
@@ -386,6 +394,31 @@ dialog::backdrop{background:#082523aa}dialog label{display:block;margin-top:10px
           <p id="admin-message" role="status"></p>
         </section>
         <section class="admin-card admin-list-card"><div class="admin-card-heading"><div><h4>Itens cadastrados</h4><p>Edite ou remova itens do rascunho.</p></div></div><div id="entry-list"></div></section>
+        <div id="colab-view" hidden data-testid="admin-colab-view">
+          <div class="admin-intro"><p class="admin-kicker">Área do cliente</p><h3>Colaboradores</h3><p>Cadastre ou importe os colaboradores de cada cliente. Eles aparecem em “Meus colaboradores”, com férias e exames.</p></div>
+          <section class="admin-card">
+            <div class="editor-field field-wide"><label for="colab-client">Cliente</label><select id="colab-client" data-testid="colab-client-select"><option value="">Carregando clientes...</option></select></div>
+          </section>
+          <section class="admin-card">
+            <div class="admin-card-heading"><div><h4>Importar arquivos</h4><p>Aceita “Dados trabalhador” (.xlsx), “Controle de Férias” e “Exames Ocupacionais SST” (.pdf). A matrícula liga os arquivos. Importamos só matrícula, nome, CPF, nascimento, cargo, admissão, telefone, férias e exames.</p></div></div>
+            <div class="editor-field field-wide"><label for="colab-files">Arquivos</label><input id="colab-files" type="file" multiple accept=".xlsx,.pdf" data-testid="colab-files-input"></div>
+            <button id="colab-import" class="admin-save" type="button" data-testid="colab-import-button">Importar</button>
+            <div id="colab-import-result" class="colab-result" role="status" data-testid="colab-import-result"></div>
+          </section>
+          <section class="admin-card">
+            <div class="admin-card-heading"><div><h4 id="colab-form-title">Novo colaborador</h4><p>Matrícula e nome são obrigatórios. Exame e férias são opcionais.</p></div></div>
+            <form id="colab-form" autocomplete="off" data-testid="colab-form">
+              <div class="colab-fields"><div class="editor-field"><label for="colab-matricula">Matrícula *</label><input id="colab-matricula" name="matricula" type="text" required maxlength="20" data-testid="colab-matricula-input"></div><div class="editor-field"><label for="colab-nome">Nome *</label><input id="colab-nome" name="nome" type="text" required maxlength="160" data-testid="colab-nome-input"></div><div class="editor-field"><label for="colab-cpf">CPF</label><input id="colab-cpf" name="cpf" type="text" maxlength="20" data-testid="colab-cpf-input"></div><div class="editor-field"><label for="colab-cargo">Cargo</label><input id="colab-cargo" name="cargo" type="text" maxlength="120" data-testid="colab-cargo-input"></div><div class="editor-field"><label for="colab-admissao">Admissão</label><input id="colab-admissao" name="admissao" type="date"  data-testid="colab-admissao-input"></div><div class="editor-field"><label for="colab-nascimento">Nascimento</label><input id="colab-nascimento" name="nascimento" type="date"  data-testid="colab-nascimento-input"></div><div class="editor-field"><label for="colab-telefone">Telefone</label><input id="colab-telefone" name="telefone" type="text" maxlength="30" data-testid="colab-telefone-input"></div></div>
+              <p class="colab-sub">Exame ocupacional</p>
+              <div class="colab-fields"><div class="editor-field"><label for="colab-ultimo">Último exame</label><input id="colab-ultimo" name="ultimo" type="date"  data-testid="colab-ultimo-input"></div><div class="editor-field"><label for="colab-vencimento">Vencimento</label><input id="colab-vencimento" name="vencimento" type="date"  data-testid="colab-vencimento-input"></div><div class="editor-field"><label for="colab-tipo">Tipo</label><select id="colab-tipo" name="tipo" data-testid="colab-tipo-select"><option value=""></option><option value="ADMISSIONAL">Admissional</option><option value="PERIODICO">Periódico</option><option value="DEMISSIONAL">Demissional</option><option value="RETORNO AO TRABALHO">Retorno ao trabalho</option><option value="MUDANCA DE RISCO">Mudança de risco</option></select></div></div>
+              <p class="colab-sub">Férias (período aquisitivo atual)</p>
+              <div class="colab-fields"><div class="editor-field"><label for="colab-aq-inicio">Início do período</label><input id="colab-aq-inicio" name="aq-inicio" type="date"  data-testid="colab-aq-inicio-input"></div><div class="editor-field"><label for="colab-aq-fim">Fim do período</label><input id="colab-aq-fim" name="aq-fim" type="date"  data-testid="colab-aq-fim-input"></div><div class="editor-field"><label for="colab-limite">Data limite para tirar</label><input id="colab-limite" name="limite" type="date"  data-testid="colab-limite-input"></div><div class="editor-field"><label for="colab-status">Situação</label><select id="colab-status" name="status" data-testid="colab-status-select"><option value="">—</option><option value="P">P · No prazo</option><option value="A">A · Em aquisição</option><option value="V">V · Vencido</option><option value="S">S · Suspenso</option><option value="PD">PD · Perdido</option><option value="E - P">E-P · Tiradas no prazo</option><option value="E - A">E-A · Tiradas antecipadamente</option><option value="E - V">E-V · Tiradas vencidas</option></select></div></div>
+              <div class="users-actions"><button id="colab-save" class="admin-save" type="submit" data-testid="colab-save-button">Salvar colaborador</button><button id="colab-cancel" class="users-cancel" type="button" hidden data-testid="colab-cancel-button">Cancelar edição</button></div>
+            </form>
+            <p id="colab-message" role="status" data-testid="colab-message"></p>
+          </section>
+          <section class="admin-card"><div class="admin-card-heading"><div><h4>Colaboradores do cliente</h4><p id="colab-count">Selecione um cliente.</p></div></div><div id="colab-list" data-testid="colab-list"></div></section>
+        </div>
         <div id="messages-view" hidden data-testid="admin-messages-view">
           <div class="admin-intro"><p class="admin-kicker">Contato do site</p><h3>Mensagens</h3><p>Solicitações enviadas pelo formulário “Fale conosco”. Cada nova mensagem também chega no seu e-mail.</p></div>
           <section class="admin-card"><div class="admin-card-heading"><div><h4>Mensagens recebidas</h4><p>As mais recentes aparecem primeiro.</p></div></div><p id="messages-message" role="status"></p><div id="messages-list" data-testid="messages-list"></div></section>
@@ -707,8 +740,8 @@ const loadUsersCount = () => fetch('/api/admin/clients',{credentials:'same-origi
 const checkAdminSession = () => fetch('/api/auth/me', {credentials:'same-origin', cache:'no-store'}).then(r => r.ok).catch(() => false);
 q('#admin-open').onclick = async () => { if (await checkAdminSession()) openAdminPanel(); else location.href = adminLoginUrl; };
 q('#admin-logout').onclick = async () => { await fetch('/api/auth/logout', {method:'POST', credentials:'same-origin'}).catch(() => {}); admin.close(); location.href = '/admin/login'; };
-const usersTab = q('#users-tab'), usersView = q('#users-view'), messagesTab = q('#messages-tab'), messagesView = q('#messages-view');
-const sidePanels = [[usersTab, usersView], [messagesTab, messagesView]];
+const usersTab = q('#users-tab'), usersView = q('#users-view'), messagesTab = q('#messages-tab'), messagesView = q('#messages-view'), colabTab = q('#colab-tab'), colabView = q('#colab-view');
+const sidePanels = [[usersTab, usersView], [messagesTab, messagesView], [colabTab, colabView]];
 function hideSidePanels() { sidePanels.forEach(([tab, view]) => { tab.setAttribute('aria-pressed','false'); view.hidden = true; }); }
 const editorSections = () => document.querySelectorAll('.admin-main > .admin-intro, .admin-main > .admin-card');
 let usersCache = [], editingUser = null;
@@ -826,6 +859,101 @@ async function loadMessages() {
     messagesCache = await res.json(); renderMessages();
   } catch { q('#messages-message').textContent = 'Não foi possível carregar as mensagens.'; }
 }
+const brDate = iso => iso ? iso.split('-').reverse().join('/') : '—';
+let colabCache = [], colabEditing = null;
+const colabMsg = (t, err=false) => { const m = q('#colab-message'); m.textContent = t; m.className = err ? 'error' : ''; };
+async function colabApi(method, path, body, isForm=false) {
+  const res = await fetch('/api' + path, {method, credentials:'same-origin', headers: body && !isForm ? {'Content-Type':'application/json'} : {}, body: isForm ? body : body ? JSON.stringify(body) : undefined});
+  if (res.status === 401) { location.href = adminLoginUrl; throw new Error('Sessão expirada.'); }
+  const data = await res.json().catch(() => null);
+  if (!res.ok) { const d = data && data.detail; throw new Error(typeof d === 'string' ? d : 'Verifique os campos e tente novamente.'); }
+  return data;
+}
+const colabClient = () => q('#colab-client').value;
+function resetColabForm() {
+  colabEditing = null; q('#colab-form').reset();
+  q('#colab-form-title').textContent = 'Novo colaborador'; q('#colab-cancel').hidden = true;
+}
+function renderColabs() {
+  const list = q('#colab-list'); list.replaceChildren();
+  q('#colab-count').textContent = colabClient() ? colabCache.length + ' colaborador(es)' : 'Selecione um cliente.';
+  if (colabClient() && !colabCache.length) list.append(element('p','Nenhum colaborador cadastrado para este cliente.','users-empty'));
+  colabCache.forEach(c => {
+    const row = element('div', null, 'user-row'); row.dataset.testid = 'colab-row-' + c.matricula;
+    const info = element('div');
+    info.append(element('strong', c.matricula + ' · ' + c.nome), element('small', [c.cargo, c.admissao && 'Admissão ' + brDate(c.admissao), c.cpf && 'CPF ' + c.cpf].filter(Boolean).join(' · ')));
+    const ex = c.exames[0], fe = c.ferias_atual;
+    info.append(element('small', 'Exame: ' + (ex ? brDate(ex.vencimento) + ' (' + ex.tipo + ')' : '—') + ' · Férias: ' + (fe ? 'limite ' + brDate(fe.data_limite) + ' (' + fe.status + ')' : '—')));
+    const actions = element('div', null, 'user-actions');
+    const edit = element('button','Editar'); edit.type = 'button'; edit.dataset.testid = 'colab-edit-' + c.matricula;
+    edit.onclick = () => {
+      colabEditing = c.id; const fx = c.ferias[0] || {}, e0 = c.exames[0] || {};
+      const vals = {matricula:c.matricula, nome:c.nome, cpf:c.cpf, cargo:c.cargo, admissao:c.admissao, nascimento:c.nascimento, telefone:c.telefone,
+        ultimo:e0.ultimo||'', vencimento:e0.vencimento||'', tipo:e0.tipo||'', 'aq-inicio':fx.aquisitivo_inicio||'', 'aq-fim':fx.aquisitivo_fim||'', limite:fx.data_limite||'', status:fx.status||''};
+      Object.entries(vals).forEach(([k,v]) => { q('#colab-' + k).value = v || ''; });
+      q('#colab-form-title').textContent = 'Editar colaborador'; q('#colab-cancel').hidden = false; colabMsg('');
+      q('#colab-nome').focus();
+    };
+    const del = element('button','Excluir','danger'); del.type = 'button'; del.dataset.testid = 'colab-delete-' + c.matricula;
+    del.onclick = async () => {
+      if (!confirm('Excluir o colaborador "' + c.nome + '"?')) return;
+      try { await colabApi('DELETE', '/admin/collaborators/' + c.id); if (colabEditing === c.id) resetColabForm(); colabMsg('Colaborador excluído.'); await loadColabs(); }
+      catch (e) { colabMsg(e.message, true); }
+    };
+    actions.append(edit, del); row.append(info, actions); list.append(row);
+  });
+}
+async function loadColabs() {
+  if (!colabClient()) { colabCache = []; renderColabs(); return; }
+  try { colabCache = (await colabApi('GET', '/admin/clients/' + colabClient() + '/collaborators')).items; renderColabs(); }
+  catch (e) { colabMsg(e.message, true); }
+}
+async function openColabs() {
+  showSidePanel(colabTab, colabView); colabMsg('');
+  try {
+    const clients = await colabApi('GET', '/admin/clients');
+    const sel = q('#colab-client'), keep = sel.value;
+    sel.replaceChildren(new Option(clients.length ? 'Selecione o cliente' : 'Cadastre um cliente em Usuários', ''), ...clients.map(c => new Option(c.name + (c.cnpj ? ' · ' + c.cnpj : ''), c.id)));
+    if (clients.some(c => c.id === keep)) sel.value = keep;
+    await loadColabs();
+  } catch (e) { colabMsg(e.message, true); }
+}
+colabTab.onclick = openColabs;
+q('#colab-client').onchange = () => { resetColabForm(); q('#colab-import-result').replaceChildren(); loadColabs(); };
+q('#colab-cancel').onclick = () => { resetColabForm(); colabMsg(''); };
+q('#colab-import').onclick = async () => {
+  const out = q('#colab-import-result'); out.replaceChildren();
+  const files = [...q('#colab-files').files];
+  if (!colabClient()) { out.append(element('p','Selecione o cliente antes de importar.','error')); return; }
+  if (!files.length) { out.append(element('p','Escolha pelo menos um arquivo.','error')); return; }
+  const fd = new FormData(); files.forEach(f => fd.append('files', f, f.name));
+  const btn = q('#colab-import'); btn.disabled = true; btn.textContent = 'Importando...';
+  try {
+    const r = await colabApi('POST', '/admin/clients/' + colabClient() + '/collaborators/import', fd, true);
+    const kinds = {dados:'Dados dos colaboradores', ferias:'Controle de férias', exames:'Exames ocupacionais', desconhecido:'Não reconhecido'};
+    out.append(element('p', 'Importação concluída: ' + r.created + ' novo(s) e ' + r.updated + ' atualizado(s).', 'ok'));
+    r.files.forEach(f => out.append(element('small', f.name + ' → ' + kinds[f.kind] + (f.rows ? ' · ' + f.rows + ' registro(s)' : '') + (f.company ? ' · ' + f.company : ''))));
+    r.warnings.forEach(w => out.append(element('p', '⚠ ' + w, 'error')));
+    q('#colab-files').value = ''; await loadColabs();
+  } catch (e) { out.append(element('p', e.message, 'error')); }
+  finally { btn.disabled = false; btn.textContent = 'Importar'; }
+};
+q('#colab-form').addEventListener('submit', async event => {
+  event.preventDefault();
+  if (!colabClient()) { colabMsg('Selecione o cliente.', true); return; }
+  const v = k => q('#colab-' + k).value.trim();
+  if (!v('matricula') || !v('nome')) { colabMsg('Preencha matrícula e nome.', true); return; }
+  const body = {matricula:v('matricula'), nome:v('nome'), cpf:v('cpf'), cargo:v('cargo'), admissao:v('admissao'), nascimento:v('nascimento'), telefone:v('telefone'),
+    exame:{ultimo:v('ultimo'), vencimento:v('vencimento'), tipo:v('tipo')},
+    ferias:{aquisitivo_inicio:v('aq-inicio'), aquisitivo_fim:v('aq-fim'), avos:'', data_limite:v('limite'), status:v('status'), ultimas_ferias:''}};
+  const save = q('#colab-save'); save.disabled = true;
+  try {
+    if (colabEditing) { await colabApi('PATCH', '/admin/collaborators/' + colabEditing, body); colabMsg('Colaborador atualizado.'); }
+    else { await colabApi('POST', '/admin/clients/' + colabClient() + '/collaborators', body); colabMsg('Colaborador cadastrado.'); }
+    resetColabForm(); await loadColabs();
+  } catch (e) { colabMsg(e.message, true); }
+  finally { save.disabled = false; }
+});
 messagesTab.onclick = () => { showSidePanel(messagesTab, messagesView); q('#messages-message').textContent = ''; loadMessages(); };
 q('#publish').onclick = async () => {
   const button = q('#publish'); button.disabled = true; button.textContent = 'Publicando...';
@@ -876,6 +1004,9 @@ q('#export').onclick = () => {
   copy.querySelector('#entry-list').replaceChildren();
   copy.querySelector('#users-list').replaceChildren();
   copy.querySelector('#messages-list').replaceChildren();
+  copy.querySelector('#colab-list').replaceChildren();
+  copy.querySelector('#colab-import-result').replaceChildren();
+  copy.querySelector('#colab-view').hidden = true;
   copy.querySelector('#messages-view').hidden = true;
   copy.querySelector('#users-view').hidden = true;
   copy.querySelector('#image-preview').hidden = true;

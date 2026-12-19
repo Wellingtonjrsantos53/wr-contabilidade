@@ -23,3 +23,9 @@
 
 ## v4 tweaks
 - Public site no longer shows the office e-mail (contact block, FAQ, JSON-LD). Location copy: "Parnaíba-PI, Brejo-MA e região". WhatsApp floating button is smaller and gold (#e2b75f), footer padded so it doesn't cover links. Office e-mail still used server-side for notifications (OFFICE_EMAIL).
+
+## Meus colaboradores (v5)
+- Collection `collaborators` (unique client_id+matricula): matricula, nome, cpf, nascimento, cargo, admissao, telefone (ISO dates), exames[{ultimo,vencimento,tipo}], ferias[{aquisitivo_inicio,aquisitivo_fim,avos,data_limite,status,ultimas_ferias}]. Server computes exame_dias, ferias_atual (first V/P period by limit, else first A), ferias_dias using today in America/Fortaleza.
+- Admin: panel tab "Colaboradores" (admin-colab-tab): pick client, import files, manual add/edit (basic + first exam + first vacation period), delete. API: GET/POST /api/admin/clients/{client_id}/collaborators, PATCH/DELETE /api/admin/collaborators/{id}, POST /api/admin/clients/{client_id}/collaborators/import (multipart `files`).
+- Import (lib/importers.py): "Dados trabalhador" .xlsx (only Matrícula, Nome, CPF, Data de nascimento, Cargo, Data de admissão, Número de telefone); PDFs "Controle de Férias" and "Exames Ocupacionais SST" via pdftotext -layout (pypdf fallback). Merge by matrícula; re-import updates. Warns when report CNPJ differs from the client's CNPJ.
+- Client portal: subnav buttons Acompanhamentos / Meus colaboradores (client-tab-colabs): summary counts, search, cards with exam status (Vencido / Vence em ≤60 dias / Em dia) and férias status; CPF masked for client.

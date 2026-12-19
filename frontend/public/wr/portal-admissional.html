@@ -67,6 +67,15 @@ footer{border-top:1px solid var(--line);padding:16px 0;color:var(--muted);font-s
 .portal-logout{grid-column:1/-1;justify-self:end;border:1px solid #103b39;background:#103b39;color:#fff;font:inherit;font-weight:700;padding:9px 14px;border-radius:10px;cursor:pointer}.portal-logout:hover{background:#255350}
 .client-session{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 14px;padding:10px 14px;border:1px solid #dce3dd;border-radius:12px;background:#fff;font-weight:650;color:#163330}
 .my-heading{font-size:1rem;margin:14px 0 8px}#my-tickets{margin-bottom:16px}
+.colab-summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin:16px 0}
+.colab-stat{border:1px solid var(--line);border-radius:14px;padding:12px 14px;background:#f8faf5}.colab-stat strong{display:block;font-size:1.6rem;line-height:1.1;color:var(--deep)}.colab-stat span{font-size:.8rem;color:#506762}
+.colab-stat.warn strong{color:#8a5a00}.colab-stat.bad strong{color:#a12a2a}
+.colab-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:14px;margin-top:14px}
+.colab-card{border:1px solid var(--line);border-radius:16px;padding:16px;background:#fff;box-shadow:0 4px 14px #18342f08;transition:box-shadow .18s ease,transform .18s ease}.colab-card:hover{box-shadow:0 10px 24px #18342f14;transform:translateY(-1px)}
+.colab-card h3{font-size:1rem;margin:0}.colab-card .meta{margin:2px 0 10px}
+.colab-block{border-top:1px solid var(--line);padding-top:10px;margin-top:10px}.colab-block p{margin:3px 0;font-size:.86rem}.colab-block .label{font-size:.7rem;font-weight:750;letter-spacing:.12em;text-transform:uppercase;color:#866323}
+.st{display:inline-block;border-radius:99px;padding:3px 9px;font-size:.72rem;font-weight:700;margin-top:4px}.st.ok{background:#d9efe0;color:#1f6a43}.st.warn{background:#f6ead0;color:#735014}.st.bad{background:#f6dcdc;color:#8a2b2b}.st.info{background:#e2ebe1;color:#24443c}
+.colab-card details{margin-top:10px;font-size:.82rem}.colab-card summary{cursor:pointer;font-weight:700;color:var(--deep)}.colab-card details li{margin:3px 0}
 </style>
 </head>
 <body>
@@ -74,8 +83,8 @@ footer{border-top:1px solid var(--line);padding:16px 0;color:var(--muted);font-s
 <section class="hero"><div class="wrap"><p class="eyebrow">Área do cliente</p><h1>Central de chamados</h1><p>Abra solicitações contábeis, acompanhe respostas e baixe os documentos enviados pela WR.</p></div></section>
 <div class="wrap">
 <section id="client" hidden>
-<div class="subnav" aria-label="Seção do cliente"><span class="current-tab">Acompanhamentos</span></div>
-<div class="layout">
+<div class="subnav" aria-label="Seção do cliente"><button type="button" id="tab-tickets" aria-pressed="true" data-testid="client-tab-tickets">Acompanhamentos</button><button type="button" id="tab-colabs" aria-pressed="false" data-testid="client-tab-colabs">Meus colaboradores</button></div>
+<div class="layout" id="tickets-view">
 <section class="panel"><p class="eyebrow">Consulta individual</p><h2>Acompanhar chamado</h2><p class="muted">Informe o protocolo para consultar a situação, a resposta e os anexos da solicitação.</p>
 <h3 class="my-heading">Meus chamados</h3><div id="my-tickets" class="ticket-list" data-testid="my-tickets"><p class="empty">Carregando seus chamados...</p></div>
 <form id="track-form"><label for="protocol">Buscar pelo número do protocolo</label><input id="protocol" required placeholder="Ex.: WR-0001"><button class="primary" type="submit">Consultar chamado</button></form>
@@ -84,6 +93,13 @@ footer{border-top:1px solid var(--line);padding:16px 0;color:var(--muted);font-s
 <button id="open-ticket" class="primary" type="button">Abrir novo chamado →</button>
 <p id="new-status" class="message" role="status"></p>
 <div class="empty" style="margin-top:14px">A equipe da WR recebe um aviso por e-mail assim que o chamado é enviado. Você também é avisado quando houver resposta.</div></aside>
+</div>
+<div id="colabs-view" hidden data-testid="colabs-view">
+<section class="panel"><p class="eyebrow">Departamento pessoal</p><h2>Meus colaboradores</h2><p class="muted" id="colab-intro">Acompanhe o vencimento dos exames ocupacionais e o prazo das férias de cada colaborador.</p>
+<div id="colab-summary" class="colab-summary" data-testid="colab-summary"></div>
+<label for="colab-search">Buscar colaborador</label><input id="colab-search" placeholder="Nome, matrícula ou cargo" data-testid="colab-search-input">
+<div id="colab-grid" class="colab-grid" data-testid="colab-grid"><p class="empty">Carregando colaboradores...</p></div>
+<p class="field-help">Situação calculada em <span id="colab-today"></span>. Em caso de dúvida, abra um chamado para a WR.</p></section>
 </div>
 <dialog id="new-dialog" aria-labelledby="new-title">
 <div class="dialog-heading"><div><p class="eyebrow">Nova solicitação</p><h2 id="new-title">Abrir chamado</h2></div><button id="close-ticket" class="secondary" type="button" aria-label="Fechar formulário">✕</button></div>
@@ -157,6 +173,59 @@ function checkFile(f){
  if(f.size>MAX_MB*1024*1024)throw new Error('O arquivo '+f.name+' passa de '+MAX_MB+' MB.');
  if(!/\.(pdf|jpe?g|png|docx|xlsx)$/i.test(f.name))throw new Error('Use arquivos PDF, JPG, PNG, DOCX ou XLSX.');
 }
+const brDate=iso=>iso?iso.split('-').reverse().join('/'):'—';
+const FERIAS_LABEL={'P':'No prazo para tirar','A':'Em aquisição','V':'Vencidas','S':'Suspenso por afastamento','PD':'Perdido por afastamento','E - P':'Tiradas no prazo','E - A':'Tiradas antecipadamente','E - V':'Tiradas após o vencimento'};
+let colabs=null, colabsToday='';
+function examState(c){
+ const d=c.exame_dias;if(d==null)return ['info','Sem exame registrado'];
+ if(d<0)return ['bad','Vencido há '+(-d)+' dia(s)'];if(d<=60)return ['warn','Vence em '+d+' dia(s)'];return ['ok','Em dia'];
+}
+function feriasState(c){
+ const f=c.ferias_atual,d=c.ferias_dias;if(!f)return ['info','Sem período registrado'];
+ if(f.status==='V'||(f.status==='P'&&d!=null&&d<0))return ['bad','Férias vencidas'];
+ if(f.status==='A')return ['info','Em aquisição'];
+ if(d!=null&&d<=60)return ['warn','Limite em '+d+' dia(s)'];return ['ok','No prazo'];
+}
+function renderColabs(){
+ const grid=q('#colab-grid');grid.replaceChildren();
+ const term=q('#colab-search').value.trim().toLocaleLowerCase('pt-BR');
+ const all=colabs||[];
+ const ex=all.map(examState),fe=all.map(feriasState);
+ const stats=[['','Colaboradores',all.length],[ex.some(s=>s[0]==='bad')?'bad':'warn','Exames vencidos ou a vencer (60 dias)',ex.filter(s=>s[0]!=='ok'&&s[0]!=='info').length],[fe.some(s=>s[0]==='bad')?'bad':'warn','Férias vencidas ou perto do limite',fe.filter(s=>s[0]==='bad'||s[0]==='warn').length]];
+ q('#colab-summary').replaceChildren(...stats.map(([cls,label,n])=>{const b=node('div',null,'colab-stat '+(n?cls:''));b.append(node('strong',String(n)),node('span',label));return b;}));
+ q('#colab-today').textContent=brDate(colabsToday);
+ const visible=all.filter(c=>!term||[c.nome,c.matricula,c.cargo].some(v=>(v||'').toLocaleLowerCase('pt-BR').includes(term)));
+ if(!visible.length){grid.append(node('p',all.length?'Nenhum colaborador encontrado.':'Nenhum colaborador cadastrado ainda. A WR cadastra seus colaboradores para você acompanhar aqui.','empty'));return;}
+ visible.forEach(c=>{
+  const card=node('article',null,'colab-card');card.dataset.testid='colab-card-'+c.matricula;
+  card.append(node('h3',c.nome),node('p',['Matrícula '+c.matricula,c.cargo,c.admissao&&'Admissão '+brDate(c.admissao)].filter(Boolean).join(' · '),'meta'));
+  const [es,et]=examState(c),e0=[...c.exames].sort((a,b)=>a.vencimento<b.vencimento?-1:1)[0];
+  const b1=node('div',null,'colab-block');b1.append(node('p','Exame ocupacional','label'));
+  if(e0)b1.append(node('p','Vencimento: '+brDate(e0.vencimento)+' · '+(e0.tipo||'')),node('p','Último exame: '+brDate(e0.ultimo)));
+  const s1=node('span',et,'st '+es);s1.dataset.testid='colab-exam-status-'+c.matricula;b1.append(s1);
+  const [fs,ft]=feriasState(c),f=c.ferias_atual;
+  const b2=node('div',null,'colab-block');b2.append(node('p','Férias','label'));
+  if(f)b2.append(node('p','Período aquisitivo: '+brDate(f.aquisitivo_inicio)+' a '+brDate(f.aquisitivo_fim)),node('p','Data limite para tirar: '+brDate(f.data_limite)));
+  const s2=node('span',ft,'st '+fs);s2.dataset.testid='colab-ferias-status-'+c.matricula;b2.append(s2);
+  card.append(b1,b2);
+  if(c.ferias.length>1||c.exames.length>1){
+   const det=node('details'),ul=node('ul');det.append(node('summary','Ver histórico'));
+   c.ferias.forEach(p=>ul.append(node('li','Férias '+brDate(p.aquisitivo_inicio)+' a '+brDate(p.aquisitivo_fim)+' · limite '+brDate(p.data_limite)+' · '+(FERIAS_LABEL[p.status]||p.status)+(p.ultimas_ferias?' · '+p.ultimas_ferias:''))));
+   c.exames.forEach(e=>ul.append(node('li','Exame '+(e.tipo||'')+' · último '+brDate(e.ultimo)+' · vence '+brDate(e.vencimento))));
+   det.append(ul);card.append(det);
+  }
+  grid.append(card);
+ });
+}
+async function showColabs(){
+ q('#tab-colabs').setAttribute('aria-pressed','true');q('#tab-tickets').setAttribute('aria-pressed','false');
+ q('#tickets-view').hidden=true;q('#colabs-view').hidden=false;
+ try{const r=await api('GET','/client/collaborators');colabs=r.items;colabsToday=r.today;renderColabs();}
+ catch(e){q('#colab-grid').replaceChildren(node('p',e.message||'Não foi possível carregar os colaboradores.','empty'));}
+}
+q('#tab-colabs').onclick=showColabs;
+q('#tab-tickets').onclick=()=>{q('#tab-tickets').setAttribute('aria-pressed','true');q('#tab-colabs').setAttribute('aria-pressed','false');q('#tickets-view').hidden=false;q('#colabs-view').hidden=true;};
+q('#colab-search').addEventListener('input',()=>{if(colabs)renderColabs();});
 function renderMyTickets(){
  const list=q('#my-tickets');list.replaceChildren();
  if(!tickets.length){list.append(node('p','Você ainda não abriu nenhum chamado.','empty'));return;}

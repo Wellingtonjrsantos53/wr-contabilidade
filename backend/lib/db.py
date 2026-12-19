@@ -36,6 +36,11 @@ INDEXES: dict[str, list[IndexModel]] = {
         IndexModel([("ip", ASCENDING), ("created_at", DESCENDING)], name="ip_created"),
         IndexModel([("created_at", DESCENDING)], name="created_desc"),
     ],
+    "collaborators": [
+        IndexModel([("id", ASCENDING)], name="id", unique=True),
+        IndexModel([("client_id", ASCENDING), ("matricula", ASCENDING)], name="client_matricula", unique=True),
+        IndexModel([("client_id", ASCENDING), ("nome_lower", ASCENDING)], name="client_nome"),
+    ],
     "login_attempts": [
         IndexModel([("key", ASCENDING), ("at", ASCENDING)], name="key_at"),
         IndexModel([("at", ASCENDING)], name="at_ttl", expireAfterSeconds=3600),
