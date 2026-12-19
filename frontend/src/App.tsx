@@ -1,11 +1,15 @@
 import { Routes, Route } from "react-router-dom";
-import Home from "@/pages/Home";
+import AdminLogin from "@/pages/AdminLogin";
+import SiteRedirect from "@/pages/SiteRedirect";
 
 // One <Route> per page in src/pages; BrowserRouter already wraps this in main.tsx.
+// The institutional site and the ticket portal are static files under public/wr/.
 export default function App() {
   return (
     <Routes>
-      <Route path="/" element={<Home />} />
+      <Route path="/admin/login" element={<AdminLogin />} />
+      <Route path="/admin" element={<SiteRedirect to="/admin/login" />} />
+      <Route path="*" element={<SiteRedirect to="/wr/index.html" />} />
     </Routes>
   );
 }
