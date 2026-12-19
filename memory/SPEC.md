@@ -20,3 +20,6 @@
 - Contact form: POST /api/contact (public, 3 per IP / 10 min) stored in `contacts`; admin panel tab "Mensagens" (GET /api/admin/contacts, PATCH /api/admin/contacts/{id}/read).
 - Publish: admin "Publicar no site" -> PUT /api/admin/site/content (keys services/gallery/themes/reviews/social, <=12MB); site loads GET /api/site/content on page load and overrides embedded defaults.
 - WhatsApp floating button (data-testid whatsapp-float) + OG/JSON-LD SEO tags in wr/index.html.
+
+## v4 tweaks
+- Public site no longer shows the office e-mail (contact block, FAQ, JSON-LD). Location copy: "Parnaíba-PI, Brejo-MA e região". WhatsApp floating button is smaller and gold (#e2b75f), footer padded so it doesn't cover links. Office e-mail still used server-side for notifications (OFFICE_EMAIL).

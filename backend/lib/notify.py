@@ -39,7 +39,7 @@ def _layout(title: str, rows: list[tuple[str, str]], intro: str, link: str, link
         f'<p style="margin:22px 0 4px"><a href="{escape(link)}" style="background:#e2b75f;color:#092b29;padding:11px 18px;'
         f'border-radius:8px;text-decoration:none;font-weight:bold;font-size:14px">{escape(link_label)}</a></p></td></tr>'
         f'<tr><td style="padding:14px 24px;border-top:1px solid #dce3dd;color:#7a8c88;font-size:12px">'
-        f'Enviado por {escape(EMAIL_FROM_NAME)} · Brejo, Maranhão. Nunca pedimos sua senha por e-mail.</td></tr>'
+        f'Enviado por {escape(EMAIL_FROM_NAME)} · Parnaíba-PI, Brejo-MA e região. Nunca pedimos sua senha por e-mail.</td></tr>'
         '</table></td></tr></table>'
     )
 
