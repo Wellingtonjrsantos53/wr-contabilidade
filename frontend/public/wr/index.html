@@ -173,6 +173,19 @@ dialog::backdrop{background:#082523aa}dialog label{display:block;margin-top:10px
 .admin-top h2{font-size:1.4rem;margin:0;letter-spacing:-.035em}
 .admin-export,.admin-close,.admin-save{border:0;font:inherit;font-weight:700;cursor:pointer;border-radius:10px}
 .admin-export,.admin-save{background:#e2b75f;color:#18342f;padding:11px 16px;font-size:.88rem}
+#admin #users-form{display:block;background:none;border:0;padding:0;margin:0;color:var(--ink)}
+#users-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.users-actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.users-cancel{margin-top:15px;border:1px solid #c9d6cb;background:white;color:#24443c;font:inherit;font-weight:700;padding:11px 16px;border-radius:10px;cursor:pointer}
+#users-message{font-size:.84rem;color:#365b4e;margin:10px 0 0}#users-message:empty{display:none}#users-message.error{color:#a12a2a}
+.user-row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid #e2e9e1;font-size:.9rem;color:#24443c}.user-row:last-child{border-bottom:0}
+.user-row strong{display:block}.user-row small{display:block;color:#587067;font-size:.78rem}
+.user-row .user-actions{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.user-row button{border:1px solid var(--border);border-radius:8px;background:white;color:var(--ink);padding:6px 9px;font-size:.76rem;cursor:pointer;transition:background-color .15s ease}.user-row button:hover{background:#eef3ee}
+.user-row button.danger{color:#a12a2a;border-color:#e8c3c3}
+.user-badge{display:inline-block;margin-left:6px;font-size:.68rem;font-weight:700;padding:1px 8px;border-radius:20px;background:#d9efe0;color:#1f6a43;vertical-align:middle}.user-badge.off{background:#f1e1e1;color:#8a2b2b}
+.users-empty{color:#587067;font-size:.88rem;margin:0}
+@media(max-width:700px){#users-fields{grid-template-columns:1fr}.user-row{flex-direction:column;align-items:flex-start}}
 .admin-logout{border:1px solid #ffffff45;background:#ffffff16;color:white;font:inherit;font-weight:700;font-size:.85rem;padding:9px 14px;border-radius:10px;cursor:pointer;transition:background-color .15s ease}.admin-logout:hover{background:#ffffff2a}
 .admin-close{width:38px;height:38px;background:#ffffff16;color:white;border:1px solid #ffffff45}
 .admin-workspace{display:grid;grid-template-columns:228px minmax(0,1fr);min-height:0}
@@ -327,7 +340,7 @@ dialog::backdrop{background:#082523aa}dialog label{display:block;margin-top:10px
       </div>
     </section>
   </main>
-  <footer><div class="container footer-inner"><span>© <span id="year">2026</span> WR Contabilidade</span><button id="admin-open" type="button">Área do administrador</button><a class="portal-preview-link" href="portal-admissional.html">Área do cliente · prévia</a><a href="#inicio">Voltar ao início ↑</a></div></footer>
+  <footer><div class="container footer-inner"><span>© <span id="year">2026</span> WR Contabilidade</span><button id="admin-open" type="button">Área do administrador</button><a class="portal-preview-link" href="portal-admissional.html">Área do cliente</a><a href="#inicio">Voltar ao início ↑</a></div></footer>
 
 <dialog id="service-popup" aria-labelledby="popup-title"><button id="popup-close" type="button">Fechar ✕</button><div id="popup-art"></div><div class="popup-body"><h2 id="popup-title"></h2><p id="popup-summary"></p><ul id="popup-details"></ul><a id="popup-contact" href="#contato" class="button gold">Solicitar atendimento →</a></div></dialog>
 <dialog id="admin" aria-labelledby="admin-title">
@@ -344,6 +357,7 @@ dialog::backdrop{background:#082523aa}dialog label{display:block;margin-top:10px
           <button type="button" data-tab="social"><span class="admin-nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m9 11 6-4M9 13l6 4"/></svg></span><span>Redes sociais</span><small data-count="reviews">0</small></button>
           <button type="button" data-tab="themes"><span class="admin-nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 8h8M8 12h8M8 16h5"/></svg></span><span>Temas</span><small data-count="themes">0</small></button>
           <button type="button" data-tab="services"><span class="admin-nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="14" rx="3"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 13h18"/></svg></span><span>Serviços</span><small data-count="services">0</small></button>
+        <button type="button" id="users-tab" data-testid="admin-users-tab" aria-pressed="false"><span class="admin-nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 19c.6-3.2 2.8-5 5.5-5s4.9 1.8 5.5 5"/><circle cx="17" cy="9" r="2.4"/><path d="M15.6 14.2c2.4-.3 4.3 1.2 4.9 4.3"/></svg></span><span>Usuários</span><small id="users-count">0</small></button>
         <a class="admin-ticket-link" href="portal-admissional.html?visao=administrador" target="_blank" rel="noopener"><span>▤</span> Chamados · prévia ↗</a></nav>
         <div class="admin-note"><strong>Rascunho local</strong><p>As alterações ficam nesta janela. Baixe o HTML atualizado para publicar.</p></div>
       </aside>
@@ -357,6 +371,25 @@ dialog::backdrop{background:#082523aa}dialog label{display:block;margin-top:10px
           <p id="admin-message" role="status"></p>
         </section>
         <section class="admin-card admin-list-card"><div class="admin-card-heading"><div><h4>Itens cadastrados</h4><p>Edite ou remova itens do rascunho.</p></div></div><div id="entry-list"></div></section>
+        <div id="users-view" hidden data-testid="admin-users-view">
+          <div class="admin-intro"><p class="admin-kicker">Área do cliente</p><h3>Usuários</h3><p>Cadastre os clientes que podem entrar na Área do cliente com usuário e senha.</p></div>
+          <section class="admin-card">
+            <div class="admin-card-heading"><div><h4 id="users-form-title">Novo cliente</h4><p>Campos com * são obrigatórios. A senha precisa ter pelo menos 6 caracteres.</p></div></div>
+            <form id="users-form" data-testid="users-form" autocomplete="off">
+              <div id="users-fields">
+                <div class="editor-field field-wide"><label for="user-name">Nome / Empresa *</label><input id="user-name" name="name" required maxlength="150" data-testid="users-name-input"></div>
+                <div class="editor-field"><label for="user-cnpj">CNPJ</label><input id="user-cnpj" name="cnpj" maxlength="20" placeholder="00.000.000/0000-00" data-testid="users-cnpj-input"></div>
+                <div class="editor-field"><label for="user-email">E-mail</label><input id="user-email" name="email" type="email" maxlength="150" data-testid="users-email-input"></div>
+                <div class="editor-field"><label for="user-phone">Telefone</label><input id="user-phone" name="phone" maxlength="30" placeholder="(98) 90000-0000" data-testid="users-phone-input"></div>
+                <div class="editor-field"><label for="user-username">Usuário *</label><input id="user-username" name="username" required minlength="3" maxlength="60" autocomplete="off" data-testid="users-username-input"></div>
+                <div class="editor-field"><label for="user-password" id="user-password-label">Senha *</label><input id="user-password" name="password" type="password" minlength="6" maxlength="200" autocomplete="new-password" data-testid="users-password-input"></div>
+              </div>
+              <div class="users-actions"><button id="users-save" class="admin-save" type="submit" data-testid="users-save-button">Cadastrar cliente</button><button id="users-cancel" class="users-cancel" type="button" hidden data-testid="users-cancel-button">Cancelar edição</button></div>
+            </form>
+            <p id="users-message" role="status" data-testid="users-message"></p>
+          </section>
+          <section class="admin-card"><div class="admin-card-heading"><div><h4>Clientes cadastrados</h4><p>Edite, troque a senha, ative/desative ou exclua o acesso.</p></div></div><div id="users-list" data-testid="users-list"></div></section>
+        </div>
       </main>
     </div>
   </div>
@@ -650,10 +683,109 @@ q('#editor').addEventListener('submit',async event => {
 });
 document.querySelectorAll('[data-tab]').forEach(button => button.onclick = () => switchTab(button.dataset.tab));
 const adminLoginUrl = '/admin/login?next=' + encodeURIComponent('/wr/index.html?admin=1');
-const openAdminPanel = () => {switchTab('gallery'); admin.showModal();};
+const openAdminPanel = () => {switchTab('gallery'); usersTab.setAttribute('aria-pressed','false'); usersView.hidden = true; editorSections().forEach(el => el.hidden = false); admin.showModal(); loadUsersCount();};
+const loadUsersCount = () => fetch('/api/admin/clients',{credentials:'same-origin'}).then(r => r.ok ? r.json() : []).then(list => { q('#users-count').textContent = list.length; }).catch(() => {});
 const checkAdminSession = () => fetch('/api/auth/me', {credentials:'same-origin', cache:'no-store'}).then(r => r.ok).catch(() => false);
 q('#admin-open').onclick = async () => { if (await checkAdminSession()) openAdminPanel(); else location.href = adminLoginUrl; };
 q('#admin-logout').onclick = async () => { await fetch('/api/auth/logout', {method:'POST', credentials:'same-origin'}).catch(() => {}); admin.close(); location.href = '/admin/login'; };
+const usersTab = q('#users-tab'), usersView = q('#users-view');
+const editorSections = () => document.querySelectorAll('.admin-main > .admin-intro, .admin-main > .admin-card');
+let usersCache = [], editingUser = null;
+const usersMsg = (text, isError=false) => { const m = q('#users-message'); m.textContent = text; m.className = isError ? 'error' : ''; };
+async function usersApi(method, path, body) {
+  const res = await fetch('/api/admin/clients' + path, {method, credentials:'same-origin', headers: body ? {'Content-Type':'application/json'} : {}, body: body ? JSON.stringify(body) : undefined});
+  if (res.status === 401) { location.href = adminLoginUrl; throw new Error('Sessão expirada. Entre novamente.'); }
+  const data = await res.json().catch(() => null);
+  if (!res.ok) {
+    const d = data && data.detail;
+    throw new Error(typeof d === 'string' ? d : 'Verifique os campos: usuário com 3+ caracteres e senha com 6+ caracteres.');
+  }
+  return data;
+}
+function resetUserForm() {
+  editingUser = null; q('#users-form').reset();
+  q('#users-form-title').textContent = 'Novo cliente';
+  q('#users-save').textContent = 'Cadastrar cliente';
+  q('#user-password-label').textContent = 'Senha *';
+  q('#user-password').placeholder = '';
+  q('#users-cancel').hidden = true;
+}
+function renderUsers() {
+  const list = q('#users-list'); list.replaceChildren();
+  q('#users-count').textContent = usersCache.length;
+  if (!usersCache.length) { list.append(element('p','Nenhum cliente cadastrado ainda.','users-empty')); return; }
+  usersCache.forEach(u => {
+    const row = element('div', null, 'user-row'); row.dataset.testid = 'users-row-' + u.username;
+    const info = element('div');
+    const name = element('strong', u.name);
+    const badge = element('span', u.active ? 'Ativo' : 'Inativo', 'user-badge' + (u.active ? '' : ' off'));
+    badge.dataset.testid = 'users-status-' + u.username;
+    name.append(badge);
+    const meta = [ 'Usuário: ' + u.username, u.cnpj && 'CNPJ: ' + u.cnpj, u.email, u.phone ].filter(Boolean).join(' · ');
+    info.append(name, element('small', meta));
+    const actions = element('div', null, 'user-actions');
+    const edit = element('button','Editar'); edit.type='button'; edit.dataset.testid='users-edit-' + u.username;
+    edit.onclick = () => {
+      editingUser = u.id;
+      q('#user-name').value = u.name; q('#user-cnpj').value = u.cnpj; q('#user-email').value = u.email;
+      q('#user-phone').value = u.phone; q('#user-username').value = u.username; q('#user-password').value = '';
+      q('#users-form-title').textContent = 'Editar cliente';
+      q('#users-save').textContent = 'Salvar alterações';
+      q('#user-password-label').textContent = 'Nova senha (opcional)';
+      q('#user-password').placeholder = 'Deixe em branco para manter';
+      q('#users-cancel').hidden = false; usersMsg('');
+      q('#user-name').focus();
+    };
+    const toggle = element('button', u.active ? 'Desativar' : 'Ativar'); toggle.type='button'; toggle.dataset.testid='users-toggle-' + u.username;
+    toggle.onclick = async () => {
+      try { await usersApi('PATCH', '/' + u.id, {active: !u.active}); usersMsg(u.active ? 'Acesso desativado.' : 'Acesso ativado.'); await loadUsers(); }
+      catch (e) { usersMsg(e.message, true); }
+    };
+    const del = element('button','Excluir','danger'); del.type='button'; del.dataset.testid='users-delete-' + u.username;
+    del.onclick = async () => {
+      if (!confirm('Excluir o cliente "' + u.name + '"? Ele não poderá mais entrar na Área do cliente.')) return;
+      try { await usersApi('DELETE', '/' + u.id); if (editingUser === u.id) resetUserForm(); usersMsg('Cliente excluído.'); await loadUsers(); }
+      catch (e) { usersMsg(e.message, true); }
+    };
+    actions.append(edit, toggle, del);
+    row.append(info, actions); list.append(row);
+  });
+}
+async function loadUsers() {
+  try { usersCache = await usersApi('GET', ''); renderUsers(); }
+  catch (e) { usersMsg(e.message, true); }
+}
+function showUsers() {
+  document.querySelectorAll('[data-tab]').forEach(b => b.setAttribute('aria-pressed','false'));
+  usersTab.setAttribute('aria-pressed','true');
+  editorSections().forEach(el => el.hidden = true);
+  usersView.hidden = false; usersMsg('');
+  loadUsers();
+}
+usersTab.onclick = showUsers;
+document.querySelectorAll('[data-tab]').forEach(b => b.addEventListener('click', () => {
+  usersTab.setAttribute('aria-pressed','false'); usersView.hidden = true;
+  editorSections().forEach(el => el.hidden = false);
+}));
+q('#users-cancel').onclick = () => { resetUserForm(); usersMsg(''); };
+q('#users-form').addEventListener('submit', async event => {
+  event.preventDefault();
+  const form = new FormData(event.target);
+  const body = {};
+  for (const [k, v] of form.entries()) body[k] = String(v).trim();
+  if (!body.name || !body.username) { usersMsg('Preencha nome e usuário.', true); return; }
+  if (body.username.length < 3) { usersMsg('O usuário precisa ter pelo menos 3 caracteres.', true); return; }
+  if (!editingUser && body.password.length < 6) { usersMsg('A senha precisa ter pelo menos 6 caracteres.', true); return; }
+  if (editingUser && body.password && body.password.length < 6) { usersMsg('A nova senha precisa ter pelo menos 6 caracteres.', true); return; }
+  if (editingUser && !body.password) delete body.password;
+  const save = q('#users-save'); save.disabled = true;
+  try {
+    if (editingUser) { await usersApi('PATCH', '/' + editingUser, body); usersMsg('Cliente atualizado.'); }
+    else { await usersApi('POST', '', body); usersMsg('Cliente cadastrado. Ele já pode entrar na Área do cliente.'); }
+    resetUserForm(); await loadUsers();
+  } catch (e) { usersMsg(e.message, true); }
+  finally { save.disabled = false; }
+});
 if (new URLSearchParams(location.search).get('admin') === '1') {
   history.replaceState(null, '', location.pathname + location.hash);
   checkAdminSession().then(ok => { if (ok) openAdminPanel(); else location.href = adminLoginUrl; });
@@ -666,6 +798,8 @@ q('#export').onclick = () => {
   copy.querySelectorAll('dialog').forEach(dialog => dialog.removeAttribute('open'));
   copy.querySelector('#editor-fields').replaceChildren();
   copy.querySelector('#entry-list').replaceChildren();
+  copy.querySelector('#users-list').replaceChildren();
+  copy.querySelector('#users-view').hidden = true;
   copy.querySelector('#image-preview').hidden = true;
   copy.querySelector('#image-preview img').removeAttribute('src');
   copy.querySelector('#admin-message').textContent = '';

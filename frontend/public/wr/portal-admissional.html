@@ -65,14 +65,15 @@ footer{border-top:1px solid var(--line);padding:16px 0;color:var(--muted);font-s
 @media(max-width:760px){.layout{grid-template-columns:1fr}.wrap{width:calc(100% - 28px)}}
 @media(max-width:420px){.types{grid-template-columns:1fr}}
 .portal-logout{grid-column:1/-1;justify-self:end;border:1px solid #103b39;background:#103b39;color:#fff;font:inherit;font-weight:700;padding:9px 14px;border-radius:10px;cursor:pointer}.portal-logout:hover{background:#255350}
+.client-session{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 14px;padding:10px 14px;border:1px solid #dce3dd;border-radius:12px;background:#fff;font-weight:650;color:#163330}
 </style>
 </head>
 <body>
 <header><div class="wrap top"><div class="brand"><span class="brand-mark">WR</span><div><strong>WR Contabilidade</strong><small>Central de chamados</small></div></div><a id="back" class="back" href="index.html">← Voltar ao site</a></div></header>
-<section class="hero"><div class="wrap"><p class="eyebrow">Área do cliente · demonstração</p><h1>Central de chamados</h1><p>Abra solicitações contábeis, consulte respostas e visualize anexos no fluxo demonstrativo.</p></div></section>
+<section class="hero"><div class="wrap"><p class="eyebrow">Área do cliente</p><h1>Central de chamados</h1><p>Abra solicitações contábeis, consulte respostas e visualize anexos no fluxo demonstrativo.</p></div></section>
 <div class="wrap">
 <p class="notice"><strong>Prévia local.</strong> Use apenas dados e documentos fictícios. Os exemplos ficam neste navegador. Nenhum e-mail é enviado automaticamente.</p>
-<section id="client">
+<section id="client" hidden>
 <div class="subnav" aria-label="Seção do cliente"><span class="current-tab">Acompanhamentos</span></div>
 <div class="layout">
 <section class="panel"><p class="eyebrow">Consulta individual</p><h2>Acompanhar chamado</h2><p class="muted">Informe o protocolo para consultar a situação, a resposta e os anexos da solicitação.</p>
@@ -473,6 +474,17 @@ function renderAdminDetail(){
  };
 }
 chooseType(selected);
+if(new URLSearchParams(location.search).get('visao')!=='administrador'){
+ fetch('/api/client/me',{credentials:'same-origin',cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null).then(me=>{
+  if(!me){location.href='/cliente/login?next='+encodeURIComponent(location.pathname+location.search);return;}
+  q('#client').hidden=false;
+  const bar=node('div',null,'client-session');bar.dataset.testid='client-session-bar';
+  const hello=node('span','Olá, '+me.name);hello.dataset.testid='client-session-name';
+  const out=node('button','Sair','portal-logout');out.type='button';out.dataset.testid='client-logout-button';
+  out.onclick=async()=>{await fetch('/api/client/logout',{method:'POST',credentials:'same-origin'}).catch(()=>{});location.href='/cliente/login';};
+  bar.append(hello,out);q('#client').prepend(bar);
+ });
+}
 if(new URLSearchParams(location.search).get('visao')==='administrador'){
  fetch('/api/auth/me',{credentials:'same-origin',cache:'no-store'}).then(r=>r.ok).catch(()=>false).then(ok=>{
   if(!ok){location.href='/admin/login?next='+encodeURIComponent(location.pathname+location.search);return;}

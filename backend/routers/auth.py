@@ -2,25 +2,25 @@
 
 import os
 import uuid
-from datetime import datetime, timedelta, timezone
 
-import jwt
 from fastapi import APIRouter, HTTPException, Request, Response
-from passlib.hash import pbkdf2_sha256
 
 from lib.db import db
+from lib.security import (
+    check_lockout,
+    clear_fails,
+    clear_session,
+    hash_password,
+    issue_session,
+    read_session,
+    record_fail,
+    verify_password,
+)
 from models.auth import AdminMe, LoginRequest
 
 router = APIRouter(prefix="/auth")
 
 COOKIE_NAME = "wr_admin_session"
-SESSION_HOURS = 12
-MAX_FAILS = 5
-LOCK_MINUTES = 15
-
-
-def _secret() -> str:
-    return os.environ["JWT_SECRET"]
 
 
 async def seed_admin() -> None:
@@ -30,12 +30,12 @@ async def seed_admin() -> None:
     if not username or not password:
         return
     existing = await db.admins.find_one({"username_lower": username.lower()})
-    if existing and pbkdf2_sha256.verify(password, existing["password_hash"]):
+    if existing and verify_password(password, existing["password_hash"]):
         return
     await db.admins.update_one(
         {"username_lower": username.lower()},
         {
-            "$set": {"username": username, "password_hash": pbkdf2_sha256.hash(password)},
+            "$set": {"username": username, "password_hash": hash_password(password)},
             "$setOnInsert": {"id": str(uuid.uuid4()), "username_lower": username.lower()},
         },
         upsert=True,
@@ -43,37 +43,20 @@ async def seed_admin() -> None:
 
 
 def current_admin(request: Request) -> str:
-    token = request.cookies.get(COOKIE_NAME)
-    if not token:
-        raise HTTPException(status_code=401, detail="Não autenticado")
-    try:
-        payload = jwt.decode(token, _secret(), algorithms=["HS256"])
-    except jwt.PyJWTError:
-        raise HTTPException(status_code=401, detail="Sessão inválida ou expirada")
-    return payload["sub"]
+    """FastAPI dependency: the logged-in admin's username, or 401."""
+    return read_session(request, COOKIE_NAME, "admin")
 
 
 @router.post("/login", response_model=AdminMe)
 async def login(body: LoginRequest, response: Response):
-    key = body.username.strip().lower()
-    now = datetime.now(timezone.utc)
-    window_start = now - timedelta(minutes=LOCK_MINUTES)
-    fails = await db.login_attempts.count_documents({"key": key, "at": {"$gte": window_start}})
-    if fails >= MAX_FAILS:
-        raise HTTPException(status_code=429, detail="Muitas tentativas. Aguarde 15 minutos e tente novamente.")
-
-    admin = await db.admins.find_one({"username_lower": key})
-    if not admin or not pbkdf2_sha256.verify(body.password, admin["password_hash"]):
-        await db.login_attempts.insert_one({"key": key, "at": now})
+    key = "admin:" + body.username.strip().lower()
+    await check_lockout(key)
+    admin = await db.admins.find_one({"username_lower": body.username.strip().lower()})
+    if not admin or not verify_password(body.password, admin["password_hash"]):
+        await record_fail(key)
         raise HTTPException(status_code=401, detail="Usuário ou senha inválidos")
-
-    await db.login_attempts.delete_many({"key": key})
-    token = jwt.encode(
-        {"sub": admin["username"], "exp": now + timedelta(hours=SESSION_HOURS)}, _secret(), algorithm="HS256"
-    )
-    response.set_cookie(
-        COOKIE_NAME, token, max_age=SESSION_HOURS * 3600, httponly=True, secure=True, samesite="lax", path="/"
-    )
+    await clear_fails(key)
+    issue_session(response, COOKIE_NAME, admin["username"], "admin")
     return AdminMe(username=admin["username"])
 
 
@@ -84,5 +67,5 @@ async def me(request: Request):
 
 @router.post("/logout")
 async def logout(response: Response):
-    response.delete_cookie(COOKIE_NAME, path="/", secure=True, httponly=True, samesite="lax")
+    clear_session(response, COOKIE_NAME)
     return {"ok": True}
